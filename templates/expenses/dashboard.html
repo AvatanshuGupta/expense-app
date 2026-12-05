@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon total">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="16"></line>
+                </svg>
+            </div>
+            <div class="stat-info">
+                <p class="stat-label">Total This Month</p>
+                <p class="stat-value">${{ total_expenses|floatformat:2 }}</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon count">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                </svg>
+            </div>
+            <div class="stat-info">
+                <p class="stat-label">Transactions</p>
+                <p class="stat-value">{{ expense_count }}</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon avg">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="6" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+            </div>
+            <div class="stat-info">
+                <p class="stat-label">Avg per Transaction</p>
+                <p class="stat-value">${% if expense_count > 0 %}{{ total_expenses|floatformat:2|divide:expense_count }}{% else %}0.00{% endif %}</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon budget">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+            </div>
+            <div class="stat-info">
+                <p class="stat-label">Budget Alerts</p>
+                <p class="stat-value">{{ budget_alerts|length }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Alerts -->
+    {% if budget_alerts %}
+    <div class="alert-section">
+        <h2 class="section-title">⚠️ Budget Alerts</h2>
+        <div class="alert-cards">
+            {% for alert in budget_alerts %}
+            <div class="alert-card {% if alert.percentage >= 100 %}over-budget{% elif alert.percentage >= 90 %}near-budget{% endif %}">
+                <div class="alert-header">
+                    <span class="alert-category">{{ alert.icon }} {{ alert.category }}</span>
+                    <span class="alert-percentage">{{ alert.percentage }}%</span>
+                </div>
+                <div class="alert-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ alert.percentage|min:100 }}%"></div>
+                    </div>
+                    <div class="alert-amounts">
+                        <span>${{ alert.spent|floatformat:2 }} / ${{ alert.budget|floatformat:2 }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Charts & Recent Expenses -->
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Spending by Category</h2>
+                <a href="{% url 'expense_list' %}" class="btn btn-link btn-sm">View all</a>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart" height="300"></canvas>
+                {% if not category_data %}
+                <div class="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    </svg>
+                    <p>No expenses this month</p>
+                    <a href="{% url 'expense_create' %}" class="btn btn-primary">Add Expense</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Monthly Trend</h2>
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Expenses -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Recent Expenses</h2>
+            <a href="{% url 'expense_list' %}" class="btn btn-link btn-sm">View all</a>
+        </div>
+        <div class="card-body">
+            {% if recent_expenses %}
+            <div class="table-container">
+                <table class="expense-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in recent_expenses %}
+                        <tr>
+                            <td>{{ expense.date|date:"M d, Y" }}</td>
+                            <td>{{ expense.title }}</td>
+                            <td>
+                                {% if expense.category %}
+                                <span class="category-badge" style="background-color: {{ expense.category.color }}20; color: {{ expense.category.color }};">
+                                    {{ expense.category.icon }} {{ expense.category.name }}
+                                </span>
+                                {% else %}
+                                <span class="category-badge" style="background-color: #9ca3af20; color: #9ca3af;">Uncategorized</span>
+                                {% endif %}
+                            </td>
+                            <td class="amount negative">${{ expense.amount|floatformat:2 }}</td>
+                            <td>
+                                <a href="{% url 'expense_edit' expense.pk %}" class="btn btn-ghost btn-sm">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                </svg>
+                <p>No expenses yet</p>
+                <a href="{% url 'expense_create' %}" class="btn btn-primary">Add Your First Expense</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Category Chart
+    const categoryCtx = document.getElementById('categoryChart');
+    {% if category_data %}
+    const categoryData = {{ category_data|to_json }};
+    const labels = categoryData.map(item => item.category__name || 'Uncategorized');
+    const data = categoryData.map(item => parseFloat(item.total));
+    const colors = categoryData.map(item => item.category__color || '#6366f1');
+
+    new Chart(categoryCtx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: colors,
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        padding: 16,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        font: { size: 12 }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((context.raw / total) * 100).toFixed(1);
+                            return `${context.label}: $${context.raw.toFixed(2)} (${percentage}%)`;
+                        }
+                    }
+                }
+            },
+            cutout: '65%'
+        }
+    });
+    {% endif %}
+
+    // Monthly Chart
+    const monthlyCtx = document.getElementById('monthlyChart');
+    const monthlyData = {{ monthly_data|to_json }};
+    const monthlyLabels = monthlyData.map(item => item.month);
+    const monthlyTotals = monthlyData.map(item => item.total);
+
+    new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+            labels: monthlyLabels,
+            datasets: [{
+                label: 'Expenses',
+                data: monthlyTotals,
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                pointBackgroundColor: '#6366f1',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `$${context.raw.toFixed(2)}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    ticks: {
+                        callback: function(value) { return '$' + value; }
+                    }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

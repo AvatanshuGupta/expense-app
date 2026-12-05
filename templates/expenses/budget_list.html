@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block page_title %}Budgets{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Budgets</h1>
+    <a href="{% url 'budget_create' %}" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Set Budget
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if budget_data %}
+        <div class="budget-summary">
+            <div class="total-budget">
+                Total Budget: ${{ budget_data|sum_budget_amounts|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="budgets-table">
+            <table class="expense-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Budget</th>
+                        <th>Spent</th>
+                        <th>Remaining</th>
+                        <th>Used</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in budget_data %}
+                    <tr class="{{ 'over-budget' if item.percentage >= 100 else 'near-budget' if item.percentage >= 90 else '' }}">
+                        <td>
+                            {% if item.budget.category %}
+                            <span class="category-badge-sm" style="background-color: {{ item.budget.category.color }}20; color: {{ item.budget.category.color }};">
+                                {{ item.budget.category.icon }} {{ item.budget.category.name }}
+                            </span>
+                            {% else %}
+                            <span class="category-badge-sm" style="background-color: #9ca3af20; color: #9ca3af;">Uncategorized</span>
+                            {% endif %}
+                        </td>
+                        <td>${{ item.budget.amount|floatformat:2 }}</td>
+                        <td>${{ item.spent|floatformat:2 }}</td>
+                        <td>${{ item.remaining|floatformat:2 }}</td>
+                        <td>
+                            <div class="progress-bar-sm">
+                                <div class="progress-fill-sm" style="width: {{ item.percentage|min:100 }}%"></div>
+                            </div>
+                            <span>{{ item.percentage }}%</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            </svg>
+            <p>No budgets set yet</p>
+            <a href="{% url 'budget_create' %}" class="btn btn-primary">Set Your First Budget</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

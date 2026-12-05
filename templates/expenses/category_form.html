@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Add Category{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Add Category</h2>
+        </div>
+        <div class="card-body">
+            <form method="post" class="category-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="{{ form.name.id_for_label }}">Category Name <span class="required">*</span></label>
+                    {{ form.name }}
+                    {% if form.name.errors %}
+                    <div class="field-error">{{ form.name.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.icon.id_for_label }}">Icon <span class="optional">Optional</span></label>
+                    {{ form.icon }}
+                    {% if form.icon.errors %}
+                    <div class="field-error">{{ form.icon.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.color.id_for_label }}">Color</label>
+                    {{ form.color }}
+                    {% if form.color.errors %}
+                    <div class="field-error">{{ form.color.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'category_list' %}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Create Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
