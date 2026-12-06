@@ -18,7 +18,7 @@ services:
   - type: pserv
     name: expense-tracker-db
     runtime: postgresql
-    databaseName: expense_tracker
-    user: expense_user
     plan: free
     ipAllowList: []
+    databaseName: expense_tracker
+    user: expense_user
