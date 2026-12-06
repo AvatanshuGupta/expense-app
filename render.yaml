@@ -17,5 +17,4 @@ services:
 
   - type: pserv
     name: expense-tracker-db
-    runtime: postgresql
     plan: free
