@@ -40,11 +40,11 @@
                     <tr class="{{ 'over-budget' if item.percentage >= 100 else 'near-budget' if item.percentage >= 90 else '' }}">
                         <td>
                             {% if item.budget.category %}
-                            <span class="category-badge-sm" style="background-color: {{ item.budget.category.color }}20; color: {{ item.budget.category.color }};">
+                            <span class="category-badge-sm" style="background-color: {{ item.budget.category.color }}33; color: {{ item.budget.category.color }};">
                                 {{ item.budget.category.icon }} {{ item.budget.category.name }}
                             </span>
                             {% else %}
-                            <span class="category-badge-sm" style="background-color: #9ca3af20; color: #9ca3af;">Uncategorized</span>
+                            <span class="category-badge-sm" style="background-color: #9ca3af33; color: #9ca3af;">Uncategorized</span>
                             {% endif %}
                         </td>
                         <td>${{ item.budget.amount|floatformat:2 }}</td>
@@ -52,9 +52,9 @@
                         <td>${{ item.remaining|floatformat:2 }}</td>
                         <td>
                             <div class="progress-bar-sm">
-                                <div class="progress-fill-sm" style="width: {{ item.percentage|min:100 }}%"></div>
+                                <div class="progress-fill-sm {% if item.percentage >= 100 %}danger{% elif item.percentage >= 90 %}warning{% else %}primary{% endif %}" style="width: {{ item.percentage|min:100 }}%"></div>
                             </div>
-                            <span>{{ item.percentage }}%</span>
+                            <span class="progress-text-sm">{{ item.percentage }}%</span>
                         </td>
                     </tr>
                     {% endfor %}

@@ -10,10 +10,22 @@
 
 {% block content %}
 <div class="dashboard">
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="hero-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            Welcome back
+        </div>
+        <h1>Here's your spending overview</h1>
+        <p>Track your expenses, monitor your budgets, and stay on top of your finances this month.</p>
+    </div>
+
     <!-- Stats Cards -->
     <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-icon total">
+        <div class="stat-card total">
+            <div class="stat-icon">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="20" x2="18" y2="10"></line>
                     <line x1="12" y1="20" x2="12" y2="4"></line>
@@ -25,8 +37,8 @@
                 <p class="stat-value">${{ total_expenses|floatformat:2 }}</p>
             </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon count">
+        <div class="stat-card count">
+            <div class="stat-icon">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                 </svg>
@@ -36,8 +48,8 @@
                 <p class="stat-value">{{ expense_count }}</p>
             </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon avg">
+        <div class="stat-card avg">
+            <div class="stat-icon">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="12" y1="6" x2="12" y2="12"></line>
@@ -49,8 +61,8 @@
                 <p class="stat-value">${% if expense_count > 0 %}{{ total_expenses|floatformat:2|divide:expense_count }}{% else %}0.00{% endif %}</p>
             </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon budget">
+        <div class="stat-card budget">
+            <div class="stat-icon">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="12" y1="1" x2="12" y2="23"></line>
                     <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
@@ -66,7 +78,12 @@
     <!-- Budget Alerts -->
     {% if budget_alerts %}
     <div class="alert-section">
-        <h2 class="section-title">⚠️ Budget Alerts</h2>
+        <div class="section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 9v3m0 3v.01m-6.364 0.636a7 7 0 0 1 12.728 0M12 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"></path>
+            </svg>
+            <span>Budget Alerts</span>
+        </div>
         <div class="alert-cards">
             {% for alert in budget_alerts %}
             <div class="alert-card {% if alert.percentage >= 100 %}over-budget{% elif alert.percentage >= 90 %}near-budget{% endif %}">
@@ -145,16 +162,21 @@
                             <td>{{ expense.title }}</td>
                             <td>
                                 {% if expense.category %}
-                                <span class="category-badge" style="background-color: {{ expense.category.color }}20; color: {{ expense.category.color }};">
+                                <span class="category-badge" style="background-color: {{ expense.category.color }}33; color: {{ expense.category.color }};">
                                     {{ expense.category.icon }} {{ expense.category.name }}
                                 </span>
                                 {% else %}
-                                <span class="category-badge" style="background-color: #9ca3af20; color: #9ca3af;">Uncategorized</span>
+                                <span class="category-badge" style="background-color: #9ca3af33; color: #9ca3af;">Uncategorized</span>
                                 {% endif %}
                             </td>
                             <td class="amount negative">${{ expense.amount|floatformat:2 }}</td>
                             <td>
-                                <a href="{% url 'expense_edit' expense.pk %}" class="btn btn-ghost btn-sm">Edit</a>
+                                <a href="{% url 'expense_edit' expense.pk %}" class="btn btn-ghost btn-sm" title="Edit">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                </a>
                             </td>
                         </tr>
                         {% endfor %}
@@ -184,7 +206,7 @@
     const categoryData = {{ category_data|to_json }};
     const labels = categoryData.map(item => item.category__name || 'Uncategorized');
     const data = categoryData.map(item => parseFloat(item.total));
-    const colors = categoryData.map(item => item.category__color || '#6366f1');
+    const colors = categoryData.map(item => item.category__color || '#8b5cf7');
 
     new Chart(categoryCtx, {
         type: 'doughnut',
@@ -194,7 +216,8 @@
                 data: data,
                 backgroundColor: colors,
                 borderWidth: 0,
-                hoverOffset: 8
+                hoverOffset: 8,
+                hoverBackgroundColor: colors.map(c => c + 'cc')
             }]
         },
         options: {
@@ -207,7 +230,8 @@
                         padding: 16,
                         usePointStyle: true,
                         pointStyle: 'circle',
-                        font: { size: 12 }
+                        font: { size: 12 },
+                        color: '#64748b'
                     }
                 },
                 tooltip: {
@@ -238,14 +262,14 @@
             datasets: [{
                 label: 'Expenses',
                 data: monthlyTotals,
-                borderColor: '#6366f1',
-                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                borderColor: '#8b5cf7',
+                backgroundColor: 'rgba(139, 92, 247, 0.1)',
                 borderWidth: 3,
                 fill: true,
                 tension: 0.4,
-                pointRadius: 6,
-                pointHoverRadius: 8,
-                pointBackgroundColor: '#6366f1',
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: '#8b5cf7',
                 pointBorderColor: '#fff',
                 pointBorderWidth: 2
             }]
@@ -266,7 +290,7 @@
             scales: {
                 y: {
                     beginAtZero: true,
-                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    grid: { color: 'rgba(0,0,0,0.03)' },
                     ticks: {
                         callback: function(value) { return '$' + value; }
                     }

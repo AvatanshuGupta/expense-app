@@ -2,6 +2,127 @@
 
 {% block title %}Login - Expense Tracker{% endblock %}
 
+{% block extra_css %}
+<style>
+.auth-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    background: linear-gradient(135deg, rgba(139, 92, 247, 0.05) 0%, rgba(59, 130, 246, 0.05) 100%);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    background: var(--card);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+.auth-card h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-align: center;
+    color: var(--text-primary);
+}
+
+.auth-card p {
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 32px;
+    font-size: 0.9375rem;
+}
+
+.auth-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.auth-card .form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.auth-card .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius);
+    font-size: 0.9375rem;
+    font-family: 'Inter', sans-serif;
+    background: var(--card);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    color: var(--text-primary);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-card .form-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-subtle);
+}
+
+.auth-card .form-input::placeholder {
+    color: var(--text-muted);
+}
+
+.field-error {
+    color: var(--danger);
+    font-size: 0.75rem;
+    margin-top: 4px;
+    display: block;
+}
+
+.alert-error {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: var(--border-radius);
+    padding: 12px 16px;
+    color: var(--danger);
+    font-size: 0.875rem;
+    margin-bottom: 8px;
+}
+
+.auth-card .btn-primary {
+    width: 100%;
+    justify-content: center;
+    margin-top: 4px;
+    padding: 14px 24px;
+    font-size: 0.9375rem;
+}
+
+.auth-card .signup-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.auth-card .signup-link a {
+    color: var(--primary);
+    font-weight: 500;
+}
+
+.auth-card .signup-link a:hover {
+    text-decoration: underline;
+}
+</style>
+{% endblock %}
+
 {% block auth_content %}
 <div class="auth-card">
     <h1>Welcome Back</h1>
@@ -27,16 +148,14 @@
         </div>
 
         {% if form.non_field_errors %}
-        <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        <div class="alert-error">{{ form.non_field_errors }}</div>
         {% endif %}
 
-        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 8px;">
-            Sign In
-        </button>
+        <button type="submit" class="btn btn-primary">Sign In</button>
     </form>
 
-    <p style="text-align: center; margin-top: 20px; font-size: 0.875rem; color: var(--text-secondary);">
-        Don't have an account? <a href="{% url 'register' %}" style="color: var(--primary);">Sign up</a>
+    <p class="signup-link">
+        Don't have an account? <a href="{% url 'register' %}">Sign up</a>
     </p>
 </div>
 {% endblock %}
