@@ -4,48 +4,88 @@
 
 {% block extra_css %}
 <style>
-.auth-container {
+/* Auth Page Background */
+.auth-background {
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
     padding: 24px;
-    background: linear-gradient(135deg, rgba(139, 92, 247, 0.05) 0%, rgba(59, 130, 246, 0.05) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-background::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139, 92, 247, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.auth-background::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -20%;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+    pointer-events: none;
 }
 
 .auth-card {
     width: 100%;
-    max-width: 420px;
-    padding: 40px;
+    max-width: 440px;
+    padding: 52px 40px 40px;
     background: var(--card);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border-radius: 24px;
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+    border-radius: 28px;
     border: 1px solid var(--border);
     box-shadow:
-        0 20px 60px rgba(0, 0, 0, 0.08),
-        0 1px 0 rgba(255, 255, 255, 0.8) inset;
+        0 30px 80px rgba(0, 0, 0, 0.12),
+        0 1px 0 rgba(255, 255, 255, 0.9) inset;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    opacity: 0.3;
 }
 
 .auth-card h1 {
-    font-size: 1.75rem;
+    font-size: 1.875rem;
     font-weight: 700;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     text-align: center;
     color: var(--text-primary);
+    letter-spacing: -0.02em;
 }
 
-.auth-card p {
-    color: var(--text-secondary);
+.auth-card .subtitle {
     text-align: center;
-    margin-bottom: 32px;
+    margin-bottom: 40px;
+    color: var(--text-secondary);
     font-size: 0.9375rem;
 }
 
 .auth-card form {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 24px;
 }
 
 .auth-card .form-label {
@@ -53,12 +93,12 @@
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--text-secondary);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .auth-card .form-input {
     width: 100%;
-    padding: 12px 16px;
+    padding: 14px 16px;
     border: 1px solid var(--border);
     border-radius: var(--border-radius);
     font-size: 0.9375rem;
@@ -67,47 +107,90 @@
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     color: var(--text-primary);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.auth-card .form-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
 }
 
 .auth-card .form-input:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--primary-subtle);
+    box-shadow: 0 0 0 4px var(--primary-subtle);
+    padding: 14px 16px;
 }
 
-.auth-card .form-input::placeholder {
-    color: var(--text-muted);
+.auth-card .form-input.error {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
 }
 
-.field-error {
+.auth-card .error-message {
     color: var(--danger);
     font-size: 0.75rem;
     margin-top: 4px;
     display: block;
 }
 
-.alert-error {
-    background: rgba(239, 68, 68, 0.1);
+.auth-card .alert-error {
+    background: rgba(239, 68, 68, 0.08);
     border: 1px solid rgba(239, 68, 68, 0.2);
     border-radius: var(--border-radius);
     padding: 12px 16px;
     color: var(--danger);
     font-size: 0.875rem;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.auth-card .alert-error .alert-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--danger);
+    flex-shrink: 0;
 }
 
 .auth-card .btn-primary {
     width: 100%;
     justify-content: center;
-    margin-top: 4px;
-    padding: 14px 24px;
-    font-size: 0.9375rem;
+    margin-top: 0;
+    padding: 16px 24px;
+    font-size: 1rem;
+    font-weight: 500;
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(139, 92, 247, 0.35);
+}
+
+.auth-card .btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(139, 92, 247, 0.45);
+}
+
+.auth-card .btn-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(139, 92, 247, 0.35);
+}
+
+.auth-card .btn-primary:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
 }
 
 .auth-card .signup-link {
     text-align: center;
-    margin-top: 20px;
+    margin-top: 24px;
     font-size: 0.875rem;
     color: var(--text-secondary);
 }
@@ -115,63 +198,88 @@
 .auth-card .signup-link a {
     color: var(--primary);
     font-weight: 500;
+    text-decoration: none;
 }
 
 .auth-card .signup-link a:hover {
     text-decoration: underline;
 }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .auth-card {
+        transition: none;
+    }
+    .auth-card .form-input {
+        transition: border-color 0.01s ease;
+    }
+    .auth-card .btn-primary {
+        transition: none;
+    }
+}
 </style>
 {% endblock %}
 
 {% block auth_content %}
-<div class="auth-card">
-    <h1>Create Account</h1>
-    <p>Start tracking your expenses today</p>
+<div class="auth-background">
+    <div class="auth-card">
+        <h1>Create Account</h1>
+        <p class="subtitle">Start tracking your expenses today</p>
 
-    <form method="post">
-        {% csrf_token %}
+        <form method="post">
+            {% csrf_token %}
 
-        <div class="form-group">
-            <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
-            {{ form.username }}
-            {% if form.username.errors %}
-            <div class="field-error">{{ form.username.errors }}</div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                <div class="error-message">{{ form.username.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.email.id_for_label }}">Email (optional)</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                <div class="error-message">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.password1.id_for_label }}">Password</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                <div class="error-message">{{ form.password1.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                <div class="error-message">{{ form.password2.errors }}</div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="alert-error">
+                <span class="alert-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1l4 4m5 5l4 4m2-8l4 4"/>
+                    </svg>
+                </span>
+                <span class="alert-message">{{ form.non_field_errors }}</span>
+            </div>
             {% endif %}
-        </div>
 
-        <div class="form-group">
-            <label class="form-label" for="{{ form.email.id_for_label }}">Email (optional)</label>
-            {{ form.email }}
-            {% if form.email.errors %}
-            <div class="field-error">{{ form.email.errors }}</div>
-            {% endif %}
-        </div>
+            <button type="submit" class="btn btn-primary">Create Account</button>
+        </form>
 
-        <div class="form-group">
-            <label class="form-label" for="{{ form.password1.id_for_label }}">Password</label>
-            {{ form.password1 }}
-            {% if form.password1.errors %}
-            <div class="field-error">{{ form.password1.errors }}</div>
-            {% endif %}
-        </div>
-
-        <div class="form-group">
-            <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm Password</label>
-            {{ form.password2 }}
-            {% if form.password2.errors %}
-            <div class="field-error">{{ form.password2.errors }}</div>
-            {% endif %}
-        </div>
-
-        {% if form.non_field_errors %}
-        <div class="alert-error">{{ form.non_field_errors }}</div>
-        {% endif %}
-
-        <button type="submit" class="btn btn-primary">Create Account</button>
-    </form>
-
-    <p class="signup-link">
-        Already have an account? <a href="{% url 'login' %}">Sign in</a>
-    </p>
+        <p class="signup-link">
+            Already have an account? <a href="{% url 'login' %}">Sign in</a>
+        </p>
+    </div>
 </div>
 {% endblock %}
