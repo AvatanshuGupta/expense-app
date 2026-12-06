@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: expense-tracker
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn expense_tracker.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+    autoDeploy: true
+
+  - type: pserv
+    name: expense-tracker-db
+    runtime: postgresql
+    databaseName: expense_tracker
+    user: expense_user
+    plan: free
+    ipAllowList: []
