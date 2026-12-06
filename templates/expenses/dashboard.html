@@ -93,7 +93,7 @@
                 </div>
                 <div class="alert-progress">
                     <div class="progress-bar">
-                        <div class="progress-fill" style="width: {{ alert.percentage|min:100 }}%"></div>
+                        <div class="progress-fill" style="width: {{ alert.percentage|min_value:100 }}%"></div>
                     </div>
                     <div class="alert-amounts">
                         <span>${{ alert.spent|floatformat:2 }} / ${{ alert.budget|floatformat:2 }}</span>

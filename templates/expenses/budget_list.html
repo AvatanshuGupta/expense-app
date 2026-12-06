@@ -37,7 +37,10 @@
                 </thead>
                 <tbody>
                     {% for item in budget_data %}
-                    <tr class="{{ 'over-budget' if item.percentage >= 100 else 'near-budget' if item.percentage >= 90 else '' }}">
+                    <tr class="
+                        {% if item.percentage >= 100 %}over-budget
+                        {% elif item.percentage >= 90 %}near-budget
+                        {% endif %}">
                         <td>
                             {% if item.budget.category %}
                             <span class="category-badge-sm" style="background-color: {{ item.budget.category.color }}33; color: {{ item.budget.category.color }};">
@@ -52,7 +55,12 @@
                         <td>${{ item.remaining|floatformat:2 }}</td>
                         <td>
                             <div class="progress-bar-sm">
-                                <div class="progress-fill-sm {% if item.percentage >= 100 %}danger{% elif item.percentage >= 90 %}warning{% else %}primary{% endif %}" style="width: {{ item.percentage|min:100 }}%"></div>
+                                <div class="progress-fill-sm
+                                    {% if item.percentage >= 100 %}danger
+                                    {% elif item.percentage >= 90 %}warning
+                                    {% else %}primary
+                                    {% endif %}"
+                                    style="width: {{ item.percentage|min_value:100 }}%"></div>
                             </div>
                             <span class="progress-text-sm">{{ item.percentage }}%</span>
                         </td>

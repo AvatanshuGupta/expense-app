@@ -13,7 +13,7 @@ def divide(value, arg):
 
 
 @register.filter
-def min(value, arg):
+def min_value(value, arg):
     """Return the minimum of value and arg"""
     try:
         return min(float(value), float(arg))
